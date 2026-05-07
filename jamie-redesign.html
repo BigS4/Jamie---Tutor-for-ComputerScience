@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jamie — Binary Tree Visual Tutor</title>
+<style>
+/* ═══ Student-Friendly Light Theme ═══════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#eef2f7; --bg-panel:#fff; --bg-elevated:#f1f5f9; --bg-canvas:#f8fafc;
+  --bg-header:#1e3a5f; --border:#dde3ec; --border-subtle:#eef2f7;
+  --text:#1a2540; --text2:#3d5278; --text-muted:#7b90b5;
+  --brand:#2563eb; --brand-h:#1d4ed8; --brand-l:#eff6ff; --brand-b:#bfdbfe;
+  --green:#059669; --green-l:#d1fae5; --green-b:#6ee7b7;
+  --amber:#d97706; --amber-l:#fffbeb; --amber-b:#fcd34d;
+  --purple:#7c3aed; --purple-h:#6d28d9; --purple-l:#ede9fe; --purple-b:#c4b5fd;
+  --red:#dc2626; --red-l:#fee2e2; --red-b:#fca5a5;
+  --font:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --mono:'Cascadia Code','Fira Code','Consolas','Monaco',monospace;
+  --r:8px; --sh:0 4px 12px rgba(30,58,95,.10),0 2px 4px rgba(30,58,95,.06);
+}
+html,body{height:100%;font-family:var(--font);font-size:14px;
+  line-height:1.55;background:var(--bg);color:var(--text);overflow:hidden}
+#root{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+/* ── Shell ── */
+.shell{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+/* ── Header ── */
+.hdr{display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;height:52px;background:var(--bg-header);
+  box-shadow:0 2px 8px rgba(0,0,0,.2);gap:16px;flex-shrink:0}
+.hdr-brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.hdr-icon{font-size:22px}
+.hdr-title{font-size:19px;font-weight:800;color:#fff;letter-spacing:-.5px}
+.hdr-sub{font-size:10px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.08em}
+.hdr-status{font-size:12px;font-weight:500;color:#fef08a;background:rgba(254,240,138,.12);
+  padding:4px 12px;border-radius:99px;border:1px solid rgba(254,240,138,.28)}
+/* ── Tab bar ── */
+.tabs{display:flex;gap:3px;background:rgba(255,255,255,.08);
+  padding:3px;border-radius:var(--r);border:1px solid rgba(255,255,255,.12)}
+.tab{display:flex;align-items:center;gap:6px;padding:5px 13px;border:none;
+  background:transparent;color:rgba(255,255,255,.55);font-size:12px;font-weight:500;
+  cursor:pointer;border-radius:5px;transition:all .18s}
+.tab:hover:not(.tab-active){background:rgba(255,255,255,.1);color:rgba(255,255,255,.85)}
+.tab-active{background:rgba(255,255,255,.2);color:#fff;font-weight:700}
+/* ── Main 3-col ── */
+.main{display:grid;grid-template-columns:230px 1fr 290px;flex:1;min-height:0;overflow:hidden}
+/* ── Panels ── */
+.panel{overflow:hidden;display:flex;flex-direction:column}
+.panel-l{background:var(--bg-panel);border-right:1px solid var(--border);
+  overflow-y:auto;padding:14px;box-shadow:2px 0 6px rgba(30,58,95,.05)}
+.panel-c{background:var(--bg-canvas);border-right:1px solid var(--border);
+  overflow:hidden;display:flex;flex-direction:column}
+.panel-r{background:var(--bg-panel);overflow-y:auto;padding:14px}
+.panel-b{height:212px;flex-shrink:0;border-top:2px solid var(--border);
+  background:var(--bg-panel);overflow:hidden}
+/* ── Canvas header ── */
+.canvas-hdr{display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;background:var(--bg-panel);border-bottom:1.5px solid var(--border);flex-shrink:0}
+.canvas-hdr-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--text)}
+.step-badge{font-size:11px;font-weight:700;color:var(--purple);background:var(--purple-l);
+  border:1px solid var(--purple-b);padding:3px 10px;border-radius:99px;font-family:var(--mono)}
+/* ── Section header in side panel ── */
+.sec-hdr{display:flex;align-items:center;gap:7px;margin-bottom:12px}
+.sec-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:15px;flex-shrink:0}
+.sec-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--text2)}
+/* ── Dividers ── */
+.divider{height:1px;background:var(--border);margin:12px 0}
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:8px 16px;border:1.5px solid transparent;border-radius:var(--r);
+  font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;
+  transition:all .18s;white-space:nowrap;flex-shrink:0;line-height:1}
+.btn:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+.btn-full{width:100%}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-row{display:flex;gap:6px}
+.btn-primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn-primary:not(:disabled):hover{background:var(--brand-h)}
+.btn-secondary{background:var(--brand-l);color:var(--brand);border-color:var(--brand-b)}
+.btn-secondary:not(:disabled):hover{background:#dbeafe;border-color:#93c5fd}
+.btn-accent{background:var(--amber-l);color:var(--amber);border-color:var(--amber-b)}
+.btn-accent:not(:disabled):hover{background:#fef3c7;border-color:#fbbf24}
+.btn-danger{background:var(--red-l);color:var(--red);border-color:var(--red-b)}
+.btn-danger:not(:disabled):hover{background:#fecaca}
+.btn-ghost{background:transparent;color:var(--text2);border-color:var(--border)}
+.btn-ghost:not(:disabled):hover{background:var(--bg-elevated);color:var(--text)}
+.btn-purple{background:var(--purple);color:#fff;border-color:var(--purple)}
+.btn-purple:not(:disabled):hover{background:var(--purple-h)}
+/* ── Groups ── */
+.ctrl-group{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.ctrl-inline{display:flex;gap:6px}
+/* ── Input / label ── */
+.ctrl-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:2px}
+.ctrl-input{flex:1;background:var(--bg-elevated);border:1.5px solid var(--border);
+  border-radius:var(--r);color:var(--text);font-family:var(--font);font-size:14px;
+  padding:7px 11px;outline:none;transition:border-color .18s,box-shadow .18s}
+.ctrl-input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(37,99,235,.12);background:#fff}
+.ctrl-input::placeholder{color:var(--text-muted)}
+/* ── Info boxes ── */
+.ctrl-hint{font-size:12px;color:var(--text-muted);background:var(--bg-elevated);
+  border:1px dashed var(--border);border-radius:var(--r);padding:10px 12px;text-align:center;line-height:1.6}
+.ctrl-sel{display:flex;align-items:center;gap:6px;padding:8px 10px;
+  background:var(--brand-l);border:1.5px solid var(--brand-b);border-radius:var(--r);
+  margin-bottom:8px;flex-wrap:wrap}
+.ctrl-sel-label{font-size:11px;color:var(--text-muted)}
+.ctrl-sel-val{font-size:13px;font-weight:700;color:var(--brand);font-family:var(--mono)}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.badge-root{background:var(--brand-l);color:var(--brand);border:1px solid var(--brand-b)}
+/* ── Trace controls ── */
+.trace-prog{display:flex;flex-direction:column;gap:5px;margin-bottom:6px}
+.trace-prog-txt{font-size:11px;font-weight:700;color:var(--purple);font-family:var(--mono)}
+.trace-bar{height:7px;background:var(--purple-l);border-radius:99px;overflow:hidden}
+.trace-bar-fill{height:100%;background:var(--purple);border-radius:99px;transition:width .28s}
+.trace-step-box{background:var(--purple-l);border:1.5px solid var(--purple-b);
+  border-radius:var(--r);padding:9px 11px;display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.trace-step-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--purple)}
+.trace-step-action{font-size:12px;font-weight:500;color:var(--text);line-height:1.45}
+.trace-step-ret{font-size:12px;color:var(--text2);margin-top:2px}
+.trace-step-ret strong{color:var(--purple);font-family:var(--mono);font-weight:700}
+/* ── Action color classes ── */
+.a-null{color:var(--red)!important;font-weight:600}
+.a-leaf{color:var(--green)!important;font-weight:600}
+.a-ret{color:var(--purple)!important;font-weight:600}
+.a-rec{color:var(--brand)!important}
+/* ── DS hint (non-tree) ── */
+.ds-hint{font-size:12px;color:var(--text-muted);background:var(--bg-elevated);
+  border:1px dashed var(--border);border-radius:var(--r);padding:10px 12px;text-align:center}
+.ds-hint strong{color:var(--brand)}
+/* ── Code panel ── */
+.code-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.mode-sel{display:flex;background:var(--bg-elevated);border-radius:var(--r);
+  border:1.5px solid var(--border);overflow:hidden}
+.mode-btn{padding:4px 12px;font-size:11px;font-weight:700;color:var(--text-muted);
+  background:transparent;border:none;cursor:pointer;transition:all .18s}
+.mode-btn+.mode-btn{border-left:1px solid var(--border)}
+.mode-btn-active{background:var(--brand);color:#fff}
+.mode-btn:not(.mode-btn-active):hover{background:var(--bg-panel);color:var(--text)}
+.code-block{background:#0f172a;border-radius:var(--r);padding:10px 0;
+  overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.75;
+  border:1px solid #1e293b}
+.code-line{display:flex;align-items:baseline;padding:0 12px;min-height:1.75em;transition:background .18s}
+.code-line-active{background:rgba(124,58,237,.22);border-left:3px solid #a78bfa;padding-left:9px}
+.code-ln{min-width:24px;color:#3d5068;font-size:10px;text-align:right;
+  margin-right:14px;user-select:none;flex-shrink:0}
+.code-txt{color:#cbd5e1;white-space:pre;font-size:12px}
+.code-line-active .code-txt{color:#f8fafc}
+/* ── Hint panel ── */
+.hint-hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.hint-dots{display:flex;align-items:center;gap:5px}
+.hint-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background .18s}
+.hint-dot-active{background:var(--amber)}
+.hint-lbl{font-size:10px;color:var(--amber);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-left:2px}
+.hint-box{background:var(--amber-l);border:1.5px solid var(--amber-b);border-radius:var(--r);
+  padding:12px 13px;font-size:13px;line-height:1.65;color:var(--text)}
+.hint-box-rtl{direction:rtl;text-align:right}
+.hint-badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:10px;font-weight:700}
+.hint-scripted{background:var(--bg-elevated);color:var(--text-muted);border:1px solid var(--border)}
+/* ── Trace table ── */
+.tt-empty{display:flex;align-items:center;justify-content:center;height:100%;
+  color:var(--text-muted);font-size:13px;text-align:center;padding:16px}
+.tt-wrap{overflow-x:auto;overflow-y:auto;height:100%}
+.tt{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.tt thead{position:sticky;top:0;z-index:2;background:var(--bg-elevated)}
+.tt th{padding:7px 10px;text-align:left;font-size:10px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);
+  border-bottom:2px solid var(--border);white-space:nowrap;overflow:hidden}
+.tt td{padding:6px 10px;border-bottom:1px solid var(--border-subtle);
+  vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.tt code{font-family:var(--mono);font-size:11px}
+.tt-row{transition:background .15s,opacity .15s}
+.tt-row:hover{background:var(--bg-elevated)}
+.tt-active{background:var(--purple-l)!important;border-left:3px solid var(--purple)}
+.tt-past{opacity:.35}
+/* Action coloring in table */
+.ta-null{color:var(--red)!important;font-weight:600}
+.ta-leaf{color:var(--green)!important;font-weight:600}
+.ta-ret{color:var(--purple)!important;font-weight:600}
+.ta-rec{color:var(--brand)!important}
+/* Pill badges */
+.pill-node{display:inline-flex;align-items:center;justify-content:center;min-width:26px;
+  padding:1px 8px;background:var(--brand-l);color:var(--brand);border-radius:99px;
+  font-family:var(--mono);font-size:11px;font-weight:700;border:1px solid var(--brand-b)}
+.pill-null{display:inline-flex;align-items:center;padding:1px 8px;background:var(--red-l);
+  color:var(--red);border-radius:99px;font-family:var(--mono);font-size:11px;font-weight:700;border:1px solid var(--red-b)}
+.pill-ret{display:inline-flex;align-items:center;justify-content:center;min-width:26px;
+  padding:1px 8px;background:var(--purple-l);color:var(--purple);border-radius:99px;
+  font-family:var(--mono);font-size:11px;font-weight:700;border:1px solid var(--purple-b)}
+.no-ret{color:var(--text-muted);font-style:italic}
+/* Scrollbars */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text-muted)}
+/* SVG */
+circle,rect{transition:fill .2s,stroke .2s}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════
+// Helpers
+// ═══════════════════════════════════════════════════════
+const h = React.createElement;
+const {useState,useCallback,useEffect,useRef,useMemo} = React;
+
+// ═══════════════════════════════════════════════════════
+// Tree Utilities
+// ═══════════════════════════════════════════════════════
+let _nc = 0;
+function createNode(value) {
+  return {id:`n${++_nc}_${Date.now()}`,value,leftId:null,rightId:null,x:0,y:0};
+}
+
+function computeLayout(nodes,rootId) {
+  if (!rootId || !Object.keys(nodes).length) return nodes;
+  const updated = {...nodes};
+  const NODE_SPACE = 72, LEVEL_H = 90, CX = 420, TOP = 55;
+  const inorder = [];
+  function io(id) {
+    if (!id||!updated[id]) return;
+    io(updated[id].leftId);
+    inorder.push(id);
+    io(updated[id].rightId);
+  }
+  io(rootId);
+  const w = (inorder.length-1)*NODE_SPACE;
+  const sx = CX - w/2;
+  inorder.forEach((id,i) => { updated[id]={...updated[id],x:sx+i*NODE_SPACE}; });
+  const q = [[rootId,0]];
+  while(q.length) {
+    const [id,d] = q.shift();
+    if(!updated[id]) continue;
+    updated[id] = {...updated[id],y:TOP+d*LEVEL_H};
+    if(updated[id].leftId) q.push([updated[id].leftId,d+1]);
+    if(updated[id].rightId) q.push([updated[id].rightId,d+1]);
+  }
+  return updated;
+}
+
+function deleteSubtree(nodes,nodeId) {
+  const del = new Set();
+  function collect(id) {
+    if(!nodes[id]) return;
+    del.add(id);
+    if(nodes[id].leftId) collect(nodes[id].leftId);
+    if(nodes[id].rightId) collect(nodes[id].rightId);
+  }
+  collect(nodeId);
+  const out = {};
+  Object.keys(nodes).forEach(id => {
+    if(!del.has(id)) {
+      out[id] = {...nodes[id],
+        leftId:  del.has(nodes[id].leftId||'') ?null:nodes[id].leftId,
+        rightId: del.has(nodes[id].rightId||'')?null:nodes[id].rightId
+      };
+    }
+  });
+  return out;
+}
+
+function getLeafIds(nodes) {
+  const s = new Set();
+  Object.values(nodes).forEach(n=>{if(!n.leftId&&!n.rightId)s.add(n.id);});
+  return s;
+}
+
+function getDepth(nodes,rootId) {
+  if(!rootId||!nodes[rootId]) return 0;
+  return 1+Math.max(getDepth(nodes,nodes[rootId].leftId),getDepth(nodes,nodes[rootId].rightId));
+}
+
+function getCanvasH(nodes,rootId) {
+  return Math.max(300, getDepth(nodes,rootId)*90+120);
+}
+
+// ═══════════════════════════════════════════════════════
+// CountLeaves Trace Generator
+// ═══════════════════════════════════════════════════════
+function generateTrace(nodes, rootId) {
+  const steps = [];
+  let sn = 0;
+  function label(id) { return id ? (nodes[id]?.value||'?') : 'null'; }
+  function call(id) { return `CountLeaves(${label(id)})`; }
+
+  function trace(id, depth) {
+    if (id === null) {
+      steps.push({stepNumber:sn++,callDepth:depth,functionCall:'CountLeaves(null)',
+        currentNodeId:null,currentNodeValue:null,action:'Check: t is null',
+        variables:{t:'null'},highlightLines:[3,4]});
+      steps.push({stepNumber:sn++,callDepth:depth,functionCall:'CountLeaves(null)',
+        currentNodeId:null,currentNodeValue:null,action:'Base case: null → return 0',
+        variables:{t:'null'},returnValue:0,highlightLines:[3,4]});
+      return 0;
+    }
+    const n = nodes[id];
+    const fc = call(id);
+    steps.push({stepNumber:sn++,callDepth:depth,functionCall:fc,
+      currentNodeId:id,currentNodeValue:n.value,action:`Enter: t = ${n.value} (not null)`,
+      variables:{t:n.value},highlightLines:[1]});
+    const isLeaf = !n.leftId && !n.rightId;
+    steps.push({stepNumber:sn++,callDepth:depth,functionCall:fc,
+      currentNodeId:id,currentNodeValue:n.value,
+      action:isLeaf?`Check leaf: no children → is a leaf`:`Check leaf: has children → not a leaf`,
+      variables:{t:n.value,left:label(n.leftId),right:label(n.rightId)},highlightLines:[6]});
+    if (isLeaf) {
+      steps.push({stepNumber:sn++,callDepth:depth,functionCall:fc,
+        currentNodeId:id,currentNodeValue:n.value,action:'Base case: leaf node → return 1',
+        variables:{t:n.value},returnValue:1,highlightLines:[7]});
+      return 1;
+    }
+    steps.push({stepNumber:sn++,callDepth:depth,functionCall:fc,
+      currentNodeId:id,currentNodeValue:n.value,action:`Recurse left → CountLeaves(${label(n.leftId)})`,
+      variables:{t:n.value},highlightLines:[9]});
+    const L = trace(n.leftId, depth+1);
+    steps.push({stepNumber:sn++,callDepth:depth,functionCall:fc,
+      currentNodeId:id,currentNodeValue:n.value,action:`Left returned ${L} — now recurse right → CountLeaves(${label(n.rightId)})`,
+      variables:{t:n.value,leftResult:L},highlightLines:[9]});
+    const R = trace(n.rightId, depth+1);
+    const combined = L+R;
+    steps.push({stepNumber:sn++,callDepth:depth,functionCall:fc,
+      currentNodeId:id,currentNodeValue:n.value,action:`Combine: ${L} + ${R} = ${combined} → return ${combined}`,
+      variables:{t:n.value,leftResult:L,rightResult:R},returnValue:combined,highlightLines:[9]});
+    return combined;
+  }
+  trace(rootId, 0);
+  return steps;
+}
+
+// ═══════════════════════════════════════════════════════
+// Code Snippets
+// ═══════════════════════════════════════════════════════
+const CODE = {
+  csharp: [
+    {n:1,t:'public static int CountLeaves(BinNode<int> t)'},
+    {n:2,t:'{'},
+    {n:3,t:'    if (t == null)'},
+    {n:4,t:'        return 0;'},
+    {n:5,t:''},
+    {n:6,t:'    if (t.GetLeft() == null && t.GetRight() == null)'},
+    {n:7,t:'        return 1;'},
+    {n:8,t:''},
+    {n:9,t:'    return CountLeaves(t.GetLeft()) + CountLeaves(t.GetRight());'},
+    {n:10,t:'}'},
+  ],
+  java: [
+    {n:1,t:'public static int countLeaves(BinNode<Integer> t) {'},
+    {n:2,t:'    if (t == null) {'},
+    {n:3,t:'        return 0;'},
+    {n:4,t:'    }'},
+    {n:5,t:''},
+    {n:6,t:'    if (t.getLeft() == null && t.getRight() == null) {'},
+    {n:7,t:'        return 1;'},
+    {n:8,t:'    }'},
+    {n:9,t:''},
+    {n:10,t:'    return countLeaves(t.getLeft()) + countLeaves(t.getRight());'},
+    {n:11,t:'}'},
+  ],
+  pseudocode: [
+    {n:1,t:'CountLeaves(t):'},
+    {n:2,t:''},
+    {n:3,t:'    if t is null:'},
+    {n:4,t:'        return 0'},
+    {n:5,t:''},
+    {n:6,t:'    if t has no left child and no right child:'},
+    {n:7,t:'        return 1'},
+    {n:8,t:''},
+    {n:9,t:'    return CountLeaves(t.left) + CountLeaves(t.right)'},
+  ],
+};
+
+// ═══════════════════════════════════════════════════════
+// Hints
+// ═══════════════════════════════════════════════════════
+const HINTS = [
+  'Look at the current node. What does CountLeaves need to check first about any node it receives?',
+  'There are two base cases: one handles null — what should it return? The other handles a leaf (no children) — what should it return?',
+  'If the node is not null and not a leaf, CountLeaves calls itself on both children. Focus on one side at a time — what will the left subtree return?',
+  'Full explanation: null → return 0; leaf (no children) → return 1; otherwise → return CountLeaves(left) + CountLeaves(right). The total is the sum from both subtrees.',
+];
+const HINTS_HE = [
+  'הסתכל על הצומת הנוכחי. מה CountLeaves צריכה לבדוק ראשית עבור כל צומת?',
+  'יש שני מקרי בסיס: null מחזיר 0, ועלה (אין ילדים) מחזיר 1. האם הצומת הנוכחי הוא null? האם הוא עלה?',
+  'אם הצומת אינו null ואינו עלה, CountLeaves קוראת לעצמה על הבן השמאלי ועל הבן הימני. מה תחזיר הקריאה עבור הבן השמאלי?',
+  'הסבר מלא: null → החזר 0; עלה (אין ילדים) → החזר 1; אחרת → החזר CountLeaves(שמאל) + CountLeaves(ימין).',
+];
+
+function containsHebrew(s) { return /[\u0590-\u05FF]/.test(s||''); }
+
+// ═══════════════════════════════════════════════════════
+// Action classifier
+// ═══════════════════════════════════════════════════════
+function actionClass(action, prefix) {
+  const a = action.toLowerCase();
+  if(a.includes('null')||a.includes('return 0')) return prefix+'null';
+  if(a.includes('leaf')||a.includes('return 1')) return prefix+'leaf';
+  if(a.includes('combine')||a.includes('return')) return prefix+'ret';
+  if(a.includes('recurse')||a.includes('left')||a.includes('right')) return prefix+'rec';
+  return '';
+}
+
+// ═══════════════════════════════════════════════════════
+// Header
+// ═══════════════════════════════════════════════════════
+function Header({activeDS, onChangeDS, statusMessage}) {
+  const dsList = [
+    {id:'binaryTree',icon:'🌳',label:'Binary Tree'},
+    {id:'stack',icon:'📚',label:'Stack'},
+    {id:'queue',icon:'🔄',label:'Queue'},
+    {id:'linkedList',icon:'🔗',label:'Linked List'},
+  ];
+  return h('header',{className:'hdr'},
+    h('div',{className:'hdr-brand'},
+      h('span',{className:'hdr-icon'},'🎓'),
+      h('div',null,
+        h('span',{className:'hdr-title'},'Jamie'),
+        ' ',
+        h('span',{className:'hdr-sub'},'CS Visual Tutor')
+      )
+    ),
+    h('nav',{className:'tabs'},
+      dsList.map(ds=>h('button',{
+        key:ds.id,
+        className:'tab'+(activeDS===ds.id?' tab-active':''),
+        onClick:()=>onChangeDS(ds.id),
+        title:ds.label,
+      },
+        h('span',null,ds.icon),
+        h('span',null,ds.label)
+      ))
+    ),
+    h('div',null,
+      statusMessage && h('div',{className:'hdr-status'},statusMessage)
+    )
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// Tree Controls
+// ═══════════════════════════════════════════════════════
+function TreeControls({nodes,rootId,selectedNodeId,isTracing,onCreateRoot,onAddLeft,onAddRight,onEditValue,onDelete,onReset}) {
+  const [editVal, setEditVal] = useState('');
+  const selNode = selectedNodeId ? nodes[selectedNodeId] : null;
+  useEffect(()=>{setEditVal(selNode?.value||'');},[selNode]);
+  const hasL = !!selNode?.leftId, hasR = !!selNode?.rightId;
+
+  return h('div',null,
+    h('div',{className:'sec-hdr'},
+      h('div',{className:'sec-icon',style:{background:'#eff6ff'}},'🌱'),
+      h('span',{className:'sec-label'},'Tree Builder')
+    ),
+    h('div',{className:'ctrl-group'},
+      h('button',{className:'btn btn-primary btn-full',onClick:onCreateRoot,disabled:!!rootId||isTracing},'🌱 Create Root'),
+      h('button',{className:'btn btn-danger btn-full',onClick:onReset,disabled:isTracing},'↺ Reset Tree')
+    ),
+    h('div',{className:'divider'}),
+    selNode ? h('div',null,
+      h('div',{className:'ctrl-sel'},
+        h('span',{className:'ctrl-sel-label'},'Selected:'),
+        h('span',{className:'ctrl-sel-val'},`"${selNode.value}"`),
+        selectedNodeId===rootId && h('span',{className:'badge badge-root'},'Root')
+      ),
+      h('div',{className:'ctrl-group'},
+        h('button',{className:'btn btn-secondary btn-full',onClick:onAddLeft,
+          disabled:hasL||isTracing,title:hasL?'Left child exists':''},'← Add Left Child'),
+        h('button',{className:'btn btn-secondary btn-full',onClick:onAddRight,
+          disabled:hasR||isTracing,title:hasR?'Right child exists':''},'Add Right Child →')
+      ),
+      h('div',{className:'ctrl-group'},
+        h('label',{className:'ctrl-label'},'Edit Node Value'),
+        h('div',{className:'ctrl-inline'},
+          h('input',{className:'ctrl-input',type:'text',value:editVal,maxLength:6,
+            placeholder:'e.g. A, 42…',
+            onChange:e=>setEditVal(e.target.value),
+            onKeyDown:e=>{if(e.key==='Enter')onEditValue(editVal);}}),
+          h('button',{className:'btn btn-accent',onClick:()=>onEditValue(editVal)},'Set')
+        )
+      ),
+      h('button',{className:'btn btn-danger btn-full',onClick:onDelete,disabled:isTracing},'🗑 Delete + Subtree')
+    ) : h('div',{className:'ctrl-hint'},
+      rootId ? '👆 Click any node on the canvas to select it.' : '👆 Press "Create Root" to plant the first node.'
+    )
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// Trace Controls
+// ═══════════════════════════════════════════════════════
+function TraceControls({isTracing,stepIndex,totalSteps,currentStep,rootId,onStart,onNext,onPrev,onReset}) {
+  const atStart = stepIndex<=0, atEnd = stepIndex>=totalSteps-1;
+  const ac = currentStep ? actionClass(currentStep.action,'a-') : '';
+
+  return h('div',null,
+    h('div',{className:'sec-hdr'},
+      h('div',{className:'sec-icon',style:{background:'#ede9fe'}},'▶️'),
+      h('span',{className:'sec-label'},'Trace: CountLeaves')
+    ),
+    !isTracing ? (
+      rootId
+        ? h('button',{className:'btn btn-purple btn-full',onClick:onStart,disabled:!rootId},'▶ Start Trace')
+        : h('div',{className:'ctrl-hint'},'Build a tree first, then start the trace.')
+    ) : h('div',null,
+      h('div',{className:'trace-prog'},
+        h('span',{className:'trace-prog-txt'},`Step ${stepIndex+1} / ${totalSteps}`),
+        h('div',{className:'trace-bar'},h('div',{className:'trace-bar-fill',style:{width:`${(stepIndex+1)/totalSteps*100}%`}}))
+      ),
+      h('div',{className:'btn-row',style:{marginBottom:'6px'}},
+        h('button',{className:'btn btn-ghost',style:{flex:1},onClick:onPrev,disabled:atStart},'◀ Prev'),
+        h('button',{className:'btn btn-purple',style:{flex:1},onClick:onNext,disabled:atEnd},'Next ▶')
+      ),
+      h('button',{className:'btn btn-ghost btn-full btn-sm',style:{marginBottom:'6px'},onClick:onReset},'✕ Reset Trace'),
+      currentStep && h('div',{className:'trace-step-box'},
+        h('div',{className:'trace-step-label'},'Current Action'),
+        h('div',{className:`trace-step-action ${ac}`},currentStep.action),
+        currentStep.returnValue!=null && h('div',{className:'trace-step-ret'},
+          'Returns: ',h('strong',null,String(currentStep.returnValue))
+        )
+      )
+    )
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// Tree Canvas (SVG)
+// ═══════════════════════════════════════════════════════
+function TreeCanvas({nodes,rootId,selectedNodeId,activeTraceNodeId,onSelectNode}) {
+  const nodeList = Object.values(nodes);
+  const leafIds = getLeafIds(nodes);
+  const canvasH = getCanvasH(nodes,rootId);
+  const W = 840;
+  const NR = 23; // node radius
+
+  if (!rootId || !nodeList.length) {
+    return h('div',{style:{display:'flex',flexDirection:'column',alignItems:'center',
+      justifyContent:'center',height:'100%',gap:'10px',color:'#7b90b5',textAlign:'center',padding:'32px'}},
+      h('div',{style:{fontSize:'56px',opacity:.35}},'🌳'),
+      h('p',{style:{fontWeight:700,fontSize:'15px',color:'#3d5278'}},'Your tree is empty'),
+      h('p',{style:{fontSize:'13px',lineHeight:'1.6',maxWidth:'220px'}},
+        'Click ',h('strong',{style:{color:'#2563eb'}},'🌱 Create Root'),' in the left panel to plant your first node.'
+      )
+    );
+  }
+
+  // Build edges
+  const edges = [];
+  nodeList.forEach(n=>{
+    if(n.leftId&&nodes[n.leftId]) edges.push({from:n,to:nodes[n.leftId],label:'L'});
+    if(n.rightId&&nodes[n.rightId]) edges.push({from:n,to:nodes[n.rightId],label:'R'});
+  });
+
+  return h('svg',{
+    width:W,height:canvasH,viewBox:`0 0 ${W} ${canvasH}`,
+    style:{display:'block',overflow:'visible'},
+    onClick:()=>onSelectNode(null)
+  },
+    // Background
+    h('rect',{x:0,y:0,width:W,height:canvasH,fill:'#f8fafc'}),
+    // Edges
+    ...edges.map(({from,to,label})=>h('g',{key:`e-${from.id}-${to.id}`},
+      h('line',{x1:from.x,y1:from.y,x2:to.x,y2:to.y,stroke:'#94a3b8',strokeWidth:2,strokeLinecap:'round'}),
+      h('text',{x:(from.x+to.x)/2+(label==='L'?-13:13),y:(from.y+to.y)/2,
+        fill:'#94a3b8',fontSize:10,fontWeight:700,textAnchor:'middle',dominantBaseline:'central',
+        style:{pointerEvents:'none',userSelect:'none'}
+      },label)
+    )),
+    // Nodes
+    ...nodeList.map(node=>{
+      const isActive   = activeTraceNodeId === node.id;
+      const isSelected = selectedNodeId === node.id && !isActive;
+      const isRoot     = rootId === node.id;
+      const isLeaf     = leafIds.has(node.id);
+      let fill='#fff',stroke='#94a3b8',sw=2,textCol='#1a2540';
+      if(isActive)         { fill='#7c3aed';stroke='#5b21b6';sw=3;textCol='#fff'; }
+      else if(isSelected)  { fill='#fffbeb';stroke='#d97706';sw=3;textCol='#92400e'; }
+      else if(isRoot&&isLeaf){ fill='#eff6ff';stroke='#2563eb';sw=3;textCol='#1d4ed8'; }
+      else if(isRoot)      { fill='#2563eb';stroke='#1d4ed8';sw=3;textCol='#fff'; }
+      else if(isLeaf)      { fill='#059669';stroke='#047857';sw=2;textCol='#fff'; }
+
+      return h('g',{
+        key:node.id,
+        style:{cursor:'pointer'},
+        onClick:e=>{e.stopPropagation();onSelectNode(node.id);}
+      },
+        h('circle',{cx:node.x,cy:node.y,r:NR,fill,stroke,strokeWidth:sw,
+          filter:isActive?'url(#glow)':'url(#sh)'}),
+        h('text',{x:node.x,y:node.y,textAnchor:'middle',dominantBaseline:'central',
+          fill:textCol,fontSize:13,fontWeight:700,fontFamily:'monospace',
+          style:{pointerEvents:'none',userSelect:'none'}
+        },node.value.length>4?node.value.slice(0,4):node.value),
+        isRoot&&!isActive&&h('text',{
+          x:node.x+NR-1,y:node.y-NR+3,fontSize:9,
+          fill:fill==='#2563eb'?'#bfdbfe':'#2563eb',
+          textAnchor:'middle',fontWeight:700,
+          style:{pointerEvents:'none',userSelect:'none'}
+        },'R')
+      );
+    }),
+    // Legend
+    h('g',{transform:`translate(10,${canvasH-88})`},
+      h('rect',{x:0,y:0,width:236,height:83,fill:'white',opacity:.92,rx:8,stroke:'#dde3ec',strokeWidth:1}),
+      h('circle',{cx:16,cy:16,r:7,fill:'#2563eb'}),
+      h('text',{x:29,y:20,fill:'#3d5278',fontSize:11,fontWeight:600},'Root'),
+      h('circle',{cx:88,cy:16,r:7,fill:'#059669'}),
+      h('text',{x:101,y:20,fill:'#3d5278',fontSize:11,fontWeight:600},'Leaf'),
+      h('circle',{cx:148,cy:16,r:7,fill:'#fffbeb',stroke:'#d97706',strokeWidth:2.5}),
+      h('text',{x:161,y:20,fill:'#3d5278',fontSize:11,fontWeight:600},'Selected'),
+      h('circle',{cx:16,cy:42,r:7,fill:'#7c3aed'}),
+      h('text',{x:29,y:46,fill:'#3d5278',fontSize:11,fontWeight:600},'Active Trace Step'),
+      h('text',{x:8,y:72,fill:'#7b90b5',fontSize:10},'Click nodes to select them')
+    ),
+    // Filters
+    h('defs',null,
+      h('filter',{id:'glow',x:'-40%',y:'-40%',width:'180%',height:'180%'},
+        h('feGaussianBlur',{stdDeviation:'4',result:'blur'}),
+        h('feMerge',null,h('feMergeNode',{in:'blur'}),h('feMergeNode',{in:'SourceGraphic'}))
+      ),
+      h('filter',{id:'sh',x:'-20%',y:'-20%',width:'140%',height:'140%'},
+        h('feDropShadow',{dx:'0',dy:'2',stdDeviation:'3',floodOpacity:'.10'})
+      )
+    )
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// Code Panel
+// ═══════════════════════════════════════════════════════
+function CodePanel({codeMode,onModeChange,currentStep}) {
+  const hl = currentStep?.highlightLines || [];
+  const lines = CODE[codeMode];
+  const labels = {csharp:'C#',java:'Java',pseudocode:'Pseudocode'};
+
+  return h('div',null,
+    h('div',{className:'code-hdr'},
+      h('span',{className:'sec-label',style:{marginBottom:0}},'Code View'),
+      h('div',{className:'mode-sel'},
+        ['csharp','java','pseudocode'].map(m=>h('button',{
+          key:m,
+          className:'mode-btn'+(codeMode===m?' mode-btn-active':''),
+          onClick:()=>onModeChange(m)
+        },labels[m]))
+      )
+    ),
+    h('pre',{className:'code-block'},
+      lines.map(l=>h('div',{key:l.n,className:'code-line'+(hl.includes(l.n)?' code-line-active':'')},
+        h('span',{className:'code-ln'},l.n),
+        h('span',{className:'code-txt'},l.t||'\u00A0')
+      ))
+    )
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// Hint Panel
+// ═══════════════════════════════════════════════════════
+function HintPanel({hintLevel,hintsVisible,onGetHint,onHideHints,questionText}) {
+  const isHeb = containsHebrew(questionText);
+  const hints = isHeb ? HINTS_HE : HINTS;
+  const levelLabels = ['First hint','Stronger hint','Visual cue','Full explanation'];
+  const MAX = 4;
+
+  return h('div',null,
+    h('div',{className:'hint-hdr'},
+      h('span',{className:'sec-label',style:{marginBottom:0}},'Hints'),
+      hintsVisible && h('button',{className:'btn btn-ghost btn-sm',onClick:onHideHints},'Hide')
+    ),
+    !hintsVisible ? (
+      h('button',{className:'btn btn-accent btn-full',onClick:onGetHint},'💡 Get a Hint')
+    ) : h('div',null,
+      h('div',{className:'hint-dots',style:{marginBottom:'8px'}},
+        levelLabels.map((_,i)=>h('div',{key:i,className:'hint-dot'+(i<hintLevel?' hint-dot-active':'')})),
+        h('span',{className:'hint-lbl'},levelLabels[Math.min(hintLevel-1,MAX-1)])
+      ),
+      h('div',{className:'hint-box'+(isHeb?' hint-box-rtl':''),style:{marginBottom:'8px'},dir:isHeb?'rtl':'ltr'},
+        hints[Math.min(hintLevel-1,MAX-1)]
+      ),
+      h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}},
+        h('span',{className:'hint-badge hint-scripted'},'Scripted hint'),
+        hintLevel < MAX && h('button',{className:'btn btn-ghost btn-sm',onClick:onGetHint},
+          `Next hint (${levelLabels[hintLevel]||'Full'})`
+        )
+      )
+    )
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// Trace Table
+// ═══════════════════════════════════════════════════════
+function TraceTable({steps,stepIndex,isTracing}) {
+  const rowRef = useRef(null);
+  useEffect(()=>{ rowRef.current?.scrollIntoView({block:'nearest',behavior:'smooth'}); },[stepIndex]);
+
+  if(!isTracing||!steps.length) {
+    return h('div',{className:'tt-empty'},'Execution step tracker — start a trace to see step-by-step execution.');
+  }
+
+  function fmtVars(vars) {
+    return Object.entries(vars).map(([k,v])=>`${k}=${v??'null'}`).join('  ');
+  }
+
+  return h('div',{className:'tt-wrap'},
+    h('table',{className:'tt'},
+      h('thead',null,h('tr',null,
+        h('th',{style:{width:'46px'}},'Step'),
+        h('th',{style:{width:'68px'}},'Depth'),
+        h('th',{style:{width:'170px'}},'Function Call'),
+        h('th',{style:{width:'100px'}},'Node'),
+        h('th',{style:{width:'220px'}},'Action'),
+        h('th',{style:{width:'190px'}},'Variables'),
+        h('th',{style:{width:'90px'}},'Return'),
+      )),
+      h('tbody',null,
+        steps.map((step,i)=>{
+          const isActive = i===stepIndex, isPast = i<stepIndex;
+          const ac = actionClass(step.action,'ta-');
+          return h('tr',{
+            key:step.stepNumber,
+            ref:isActive?rowRef:undefined,
+            className:'tt-row'+(isActive?' tt-active':isPast?' tt-past':'')
+          },
+            h('td',{style:{fontFamily:'var(--mono)',color:'var(--text-muted)'}},step.stepNumber+1),
+            h('td',{style:{fontFamily:'var(--mono)',color:'var(--text2)'}},
+              '→'.repeat(step.callDepth)+(step.callDepth?' ':'')+step.callDepth
+            ),
+            h('td',null,h('code',null,step.functionCall)),
+            h('td',null,
+              step.currentNodeValue!=null
+                ? h('span',{className:'pill-node'},step.currentNodeValue)
+                : h('span',{className:'pill-null'},'null')
+            ),
+            h('td',{className:ac},step.action),
+            h('td',null,h('code',null,fmtVars(step.variables))),
+            h('td',null,
+              step.returnValue!=null
+                ? h('span',{className:'pill-ret'},String(step.returnValue))
+                : h('span',{className:'no-ret'},'—')
+            )
+          );
+        })
+      )
+    )
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// Simple DS Placeholder (Stack, Queue, LinkedList)
+// ═══════════════════════════════════════════════════════
+function DSPlaceholder({name,icon}) {
+  return h('div',{style:{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',
+    height:'100%',gap:'12px',padding:'32px',textAlign:'center',color:'#7b90b5'}},
+    h('div',{style:{fontSize:'56px',opacity:.35}},icon),
+    h('p',{style:{fontWeight:700,fontSize:'15px',color:'#3d5278'}},`${name} Visualizer`),
+    h('p',{style:{fontSize:'13px',lineHeight:'1.6',maxWidth:'260px'}},
+      `The ${name} module is available in the full application. Switch back to Binary Tree to use the CountLeaves tracer.`
+    )
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// Question Panel
+// ═══════════════════════════════════════════════════════
+function QuestionPanel({questionText,onQuestionChange,codeMode}) {
+  const SAMPLE = {
+    csharp:`Given the binary tree below, trace CountLeaves(root) step by step.\n\nFor each recursive call, identify:\n1. Which node is examined\n2. Whether it is a base case (null or leaf)\n3. What value is returned\n\nWhat is the total leaf count?`,
+    java:`Given the binary tree below, trace countLeaves(root) step by step.\n\nFor each recursive call:\n1. Which node is examined\n2. Base case or not\n3. Return value\n\nTotal leaf count?`,
+    pseudocode:`נתון העץ הבינארי הבא, עקוב אחר CountLeaves(root) צעד אחר צעד.\n\nלכל קריאה רקורסיבית:\n1. איזה צומת נבדק\n2. האם זהו מקרה בסיס\n3. מה מוחזר\n\nכמה עלים בעץ?`,
+  };
+  const isHeb = containsHebrew(questionText);
+
+  return h('div',null,
+    h('div',{className:'code-hdr'},
+      h('span',{className:'sec-label',style:{marginBottom:0}},'Question'),
+      h('button',{className:'btn btn-ghost btn-sm',onClick:()=>onQuestionChange(SAMPLE[codeMode])},'Sample ✦')
+    ),
+    h('textarea',{
+      style:{width:'100%',height:'90px',background:'var(--bg-elevated)',border:'1.5px solid var(--border)',
+        borderRadius:'var(--r)',color:'var(--text)',fontFamily:'var(--font)',fontSize:'12.5px',
+        padding:'9px 12px',resize:'none',outline:'none',lineHeight:1.6,direction:isHeb?'rtl':'ltr'},
+      placeholder:'Type or paste your exam question here (English or Hebrew)…',
+      value:questionText,
+      onChange:e=>onQuestionChange(e.target.value),
+      dir:isHeb?'rtl':'ltr',
+    })
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// App Root
+// ═══════════════════════════════════════════════════════
+function App() {
+  const [activeDS, setActiveDS] = useState('binaryTree');
+  const [nodes,    setNodes]    = useState({});
+  const [rootId,   setRootId]   = useState(null);
+  const [selId,    setSelId]    = useState(null);
+  const [codeMode, setCodeMode] = useState('csharp');
+  const [steps,    setSteps]    = useState([]);
+  const [stepIdx,  setStepIdx]  = useState(-1);
+  const [isTracing,setIsTracing]= useState(false);
+  const [hintLvl,  setHintLvl] = useState(0);
+  const [hintsVis, setHintsVis]= useState(false);
+  const [statusMsg,setStatusMsg]= useState('');
+  const [question, setQuestion] = useState('');
+
+  function status(msg) { setStatusMsg(msg); setTimeout(()=>setStatusMsg(''),3000); }
+
+  function resetTrace() {
+    setSteps([]); setStepIdx(-1); setIsTracing(false); setHintLvl(0); setHintsVis(false);
+  }
+
+  function refreshLayout(n, r) {
+    setNodes(computeLayout(n,r));
+  }
+
+  // ── Tree ops ──
+  function handleCreateRoot() {
+    if(rootId){status('Root already exists.');return;}
+    const n=createNode('A');
+    const ns={[n.id]:n};
+    refreshLayout(ns,n.id);
+    setRootId(n.id); setSelId(n.id);
+    status('Root created! Click it to select, then add children.');
+  }
+  function handleAddLeft() {
+    if(!selId){status('Select a node first.');return;}
+    if(nodes[selId]?.leftId){status('Left child already exists.');return;}
+    const child=createNode('?');
+    const ns={...nodes,[child.id]:child,[selId]:{...nodes[selId],leftId:child.id}};
+    refreshLayout(ns,rootId);
+    status(`Left child added to "${nodes[selId].value}".`);
+  }
+  function handleAddRight() {
+    if(!selId){status('Select a node first.');return;}
+    if(nodes[selId]?.rightId){status('Right child already exists.');return;}
+    const child=createNode('?');
+    const ns={...nodes,[child.id]:child,[selId]:{...nodes[selId],rightId:child.id}};
+    refreshLayout(ns,rootId);
+    status(`Right child added to "${nodes[selId].value}".`);
+  }
+  function handleEditValue(val) {
+    if(!selId)return;
+    setNodes(prev=>({...prev,[selId]:{...prev[selId],value:val}}));
+  }
+  function handleDelete() {
+    if(!selId){status('Select a node to delete.');return;}
+    if(isTracing){status('Reset trace before deleting.');return;}
+    const isRoot=selId===rootId;
+    const updated=deleteSubtree(nodes,selId);
+    const newRootId=isRoot?null:rootId;
+    refreshLayout(updated,newRootId);
+    if(isRoot)setRootId(null);
+    setSelId(null);
+    status(isRoot?'Tree cleared.':'Node and subtree deleted.');
+  }
+  function handleReset() {
+    resetTrace(); setNodes({}); setRootId(null); setSelId(null); status('Tree reset.');
+  }
+
+  // ── DS switch ──
+  function handleChangeDS(ds) {
+    resetTrace(); setActiveDS(ds); setSelId(null);
+    status(`Switched to ${ds}.`);
+  }
+
+  // ── Trace ──
+  function handleStartTrace() {
+    if(!rootId){status('Build a tree first.');return;}
+    const s=generateTrace(nodes,rootId);
+    if(!s.length){status('No steps generated.');return;}
+    setSteps(s); setStepIdx(0); setIsTracing(true);
+    setHintLvl(0); setHintsVis(false);
+    status(`Trace started — ${s.length} steps total.`);
+  }
+  function handleNext() { setStepIdx(p=>Math.min(p+1,steps.length-1)); }
+  function handlePrev() { setStepIdx(p=>Math.max(p-1,0)); }
+
+  // ── Hints ──
+  function handleGetHint() { setHintsVis(true); setHintLvl(p=>Math.min(p+1,4)); }
+  function handleHideHints() { setHintsVis(false); setHintLvl(0); }
+
+  const currentStep = isTracing&&stepIdx>=0 ? steps[stepIdx] : null;
+  const activeNodeId = currentStep?.currentNodeId??null;
+
+  const dsIcons = {binaryTree:'🌳',stack:'📚',queue:'🔄',linkedList:'🔗'};
+  const dsNames = {binaryTree:'Binary Tree',stack:'Stack',queue:'Queue',linkedList:'Linked List'};
+
+  return h('div',{className:'shell'},
+    h(Header,{activeDS,onChangeDS:handleChangeDS,statusMessage:statusMsg}),
+    h('div',{className:'main'},
+      // ── LEFT PANEL ──
+      h('aside',{className:'panel panel-l'},
+        activeDS==='binaryTree' && h(TreeControls,{
+          nodes,rootId,selectedNodeId:selId,isTracing,
+          onCreateRoot:handleCreateRoot,onAddLeft:handleAddLeft,onAddRight:handleAddRight,
+          onEditValue:handleEditValue,onDelete:handleDelete,onReset:handleReset
+        }),
+        activeDS!=='binaryTree' && h('div',null,
+          h('div',{className:'sec-hdr'},
+            h('div',{className:'sec-icon',style:{background:'#eff6ff'}},dsIcons[activeDS]),
+            h('span',{className:'sec-label'},dsNames[activeDS])
+          ),
+          h('div',{className:'ctrl-hint'},'This data structure is available in the full app. Switch to Binary Tree to use the tracer.')
+        ),
+        h('div',{className:'divider'}),
+        activeDS==='binaryTree' && h(TraceControls,{
+          isTracing,stepIndex:stepIdx,totalSteps:steps.length,currentStep,
+          rootId,onStart:handleStartTrace,onNext:handleNext,onPrev:handlePrev,onReset:resetTrace
+        })
+      ),
+      // ── CENTER PANEL (Canvas) ──
+      h('main',{className:'panel panel-c'},
+        h('div',{className:'canvas-hdr'},
+          h('div',{className:'canvas-hdr-title'},
+            h('span',null,dsIcons[activeDS]),
+            dsNames[activeDS]
+          ),
+          isTracing&&steps.length&&h('span',{className:'step-badge'},`Step ${stepIdx+1} / ${steps.length}`)
+        ),
+        h('div',{style:{flex:1,overflow:'auto',display:'flex',alignItems:'flex-start',
+          justifyContent:'center',padding:'20px',minHeight:0}},
+          activeDS==='binaryTree'
+            ? h(TreeCanvas,{nodes,rootId,selectedNodeId:selId,activeTraceNodeId:activeNodeId,onSelectNode:setSelId})
+            : h(DSPlaceholder,{name:dsNames[activeDS],icon:dsIcons[activeDS]})
+        )
+      ),
+      // ── RIGHT PANEL ──
+      h('aside',{className:'panel panel-r'},
+        h(QuestionPanel,{questionText:question,onQuestionChange:setQuestion,codeMode}),
+        h('div',{className:'divider'}),
+        h(CodePanel,{codeMode,onModeChange:setCodeMode,currentStep}),
+        h('div',{className:'divider'}),
+        h(HintPanel,{hintLevel:hintLvl,hintsVisible:hintsVis,onGetHint:handleGetHint,
+          onHideHints:handleHideHints,questionText:question})
+      )
+    ),
+    // ── BOTTOM PANEL (Trace Table) ──
+    h('div',{className:'panel panel-b'},
+      h(TraceTable,{steps,stepIndex:stepIdx,isTracing})
+    )
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// Mount
+// ═══════════════════════════════════════════════════════
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
